@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaxCrunch — India Income Tax Calculator 2026</title>
+    <meta name="description"
+        content="Calculate your Indian Income Tax based on the New Tax Regime (Budget 2025/2026). Precision calculator with slab-wise breakdown.">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons & Library -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar/Blob Backgrounds -->
+        <div class="blob-1"></div>
+        <div class="blob-2"></div>
+
+        <header>
+            <div class="logo">
+                <i data-lucide="layers" class="logo-icon"></i>
+                <h1>Tax<span>Crunch</span></h1>
+            </div>
+            <div class="tagline">India • New Regime 2025-26</div>
+        </header>
+
+        <main>
+            <section class="calculator-card">
+                <div class="card-header">
+                    <h2>Calculate Your Tax</h2>
+                    <p>Enter your annual gross income to see the full breakdown.</p>
+                </div>
+
+                <div class="inputs-grid">
+                    <div class="input-group">
+                        <label for="annualIncome">Annual Base Salary (₹)</label>
+                        <div class="input-wrapper">
+                            <span class="currency-symbol">₹</span>
+                            <input type="number" id="annualIncome" placeholder="e.g. 12,00,000" min="0">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="variablePay">Variable Pay / Bonus (Annual ₹)</label>
+                        <div class="input-wrapper">
+                            <span class="currency-symbol">₹</span>
+                            <input type="number" id="variablePay" placeholder="0" min="0">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="pfMonthly">Monthly PF Investment (₹)</label>
+                        <div class="input-wrapper">
+                            <span class="currency-symbol">₹</span>
+                            <input type="number" id="pfMonthly" placeholder="0" min="0">
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="pfEmployee">Total Annual PF (Employee ₹)</label>
+                        <div class="input-wrapper">
+                            <span class="currency-symbol">₹</span>
+                            <input type="number" id="pfEmployee" placeholder="0" min="0">
+                        </div>
+                    </div>
+
+                    <div class="input-group full-width">
+                        <label for="pfEmployer">Employer PF Contribution (Annual ₹)</label>
+                        <div class="input-wrapper">
+                            <span class="currency-symbol">₹</span>
+                            <input type="number" id="pfEmployer" placeholder="0" min="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="toggle-group">
+                    <div class="toggle-label">
+                        <i data-lucide="briefcase"></i>
+                        <span>Are you Salaried?</span>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="isSalaried" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+
+                <div class="quick-stats">
+                    <div class="stat-item" id="statInHand">
+                        <span class="label">Monthly In-Hand</span>
+                        <span class="value">₹0</span>
+                    </div>
+                    <div class="stat-item highlight" id="statTax">
+                        <span class="label">Total Tax Payable</span>
+                        <span class="value">₹0</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="results-grid">
+                <!-- Breakdown Table -->
+                <div class="results-card glass">
+                    <div class="card-header">
+                        <h3><i data-lucide="list-checks"></i> Slab Breakdown</h3>
+                    </div>
+                    <div class="breakdown-table">
+                        <div class="table-header">
+                            <span>Slab</span>
+                            <span>Rate</span>
+                            <span>Tax</span>
+                        </div>
+                        <div id="slabContainer">
+                            <!-- Populated by JS -->
+                            <div class="empty-state">Enter salary to see details</div>
+                        </div>
+                    </div>
+                    <div class="extra-details" id="extraDetails">
+                        <!-- Standard deduction / Rebate / Cess info -->
+                    </div>
+                </div>
+
+                <!-- Visualization -->
+                <div class="results-card glass chart-card">
+                    <div class="card-header">
+                        <h3><i data-lucide="pie-chart"></i> Distribution</h3>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="taxChart"></canvas>
+                    </div>
+                    <div id="chartLegend"></div>
+                </div>
+            </section>
+
+            <!-- Final Summary Card -->
+            <section class="summary-card glass" id="summaryCard" style="display: none;">
+                <div class="summary-content">
+                    <div class="summary-text">
+                        <h3>Effective Tax Rate: <span id="effectiveRate">0%</span></h3>
+                        <p id="rebateStatus">You are eligible for Section 87A rebate!</p>
+                    </div>
+                    <div class="summary-actions">
+                        <button class="btn btn-primary" id="copyDetails">
+                            <i data-lucide="copy"></i> Copy Breakdown
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>© 2026 TaxCrunch — Built for Bharat. Slabs based on FY 2025-26 Budget.</p>
+        </footer>
+    </div>
+
+    <!-- Feedback Toast -->
+    <div id="toast" class="toast">
+        <span id="toastMsg"></span>
+    </div>
+
+    <script src="calculator.js"></script>
+</body>
+
+</html>
